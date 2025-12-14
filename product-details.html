@@ -55,6 +55,22 @@
         <div class="product-details">
             <h1 id="product-name"></h1>
             <p id="product-price"></p>
+
+            <!-- Size selector: appears before Add to Bag -->
+            <div class="size-selector" aria-labelledby="select-size-label">
+                <h4 id="select-size-label">Select Size</h4>
+                <div class="sizes" id="sizes-container" role="radiogroup" aria-label="Available sizes">
+                    <!-- Size buttons populated by JS or can be left static here -->
+                    <button class="size-btn" data-size="XS" type="button">XS</button>
+                    <button class="size-btn" data-size="S" type="button">S</button>
+                    <button class="size-btn" data-size="M" type="button">M</button>
+                    <button class="size-btn" data-size="L" type="button">L</button>
+                    <button class="size-btn" data-size="XL" type="button">XL</button>
+                    <button class="size-btn disabled" data-size="2XL" type="button" aria-disabled="true">2XL</button>
+                    <button class="size-btn disabled" data-size="3XL" type="button" aria-disabled="true">3XL</button>
+                </div>
+            </div>
+
             <button id="add-to-bag">ADD TO BAG</button>
             <button id="find-in-store">FIND IN STORE</button>
             <div class="details-section">
@@ -67,6 +83,7 @@
             </div>
         </div>
     </div>
+    <script src="/script.js"></script>
     <script src="/product-details.js"></script>
 </body>
 </html>

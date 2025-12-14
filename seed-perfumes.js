@@ -24,10 +24,10 @@ const Product = mongoose.model('Product', productSchema);
 const perfumes = [
     {
         name: "ILLIYEEN Signature Pour Homme",
-        code: "PERF001",
-        price: 2499,
+        code: "239820",
+        price:5000,
         category: "Fragrance",
-        image: "/photo-1617801003287-1a71d7792fdc.jpg",
+        image: "/images/illiyeen-1.jpg",
         details: [
             "Eau de Parfum",
             "100ml",
@@ -38,10 +38,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Royal Oud",
-        code: "PERF002",
+        code: "239819",
         price: 3499,
         category: "Fragrance",
-        image: "/2420026__4_5__20240903061724313_width_1024.jpg",
+        image: "/images/illiyeen-2.jpg",
         details: [
             "Eau de Parfum",
             "100ml",
@@ -52,10 +52,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Fresh Citrus",
-        code: "PERF003",
-        price: 1999,
+        code: "239816",
+        price: 1699,
         category: "Fragrance",
-        image: "/2420022__4_5__20240903095112239.jpg",
+        image: "/images/illiyeen-3.jpg",
         details: [
             "Eau de Toilette",
             "75ml",
@@ -66,10 +66,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Midnight Rose",
-        code: "PERF004",
-        price: 2799,
+        code: "239809",
+        price: 1650,
         category: "Fragrance",
-        image: "/2420029__4_5__20240903061753662.jpg",
+        image: "/images/illiyeen-4.jpg",
         details: [
             "Eau de Parfum",
             "100ml",
@@ -80,10 +80,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Ocean Breeze",
-        code: "PERF005",
-        price: 2299,
+        code: "239806",
+        price: 1450,
         category: "Fragrance",
-        image: "/250609__4_5__20250624062419757_width_1024.jpg",
+        image: "/images/illiyeen-5.jpg",
         details: [
             "Eau de Toilette",
             "100ml",
@@ -94,10 +94,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Velvet Musk",
-        code: "PERF006",
-        price: 2999,
+        code: "239812",
+        price: 13000,
         category: "Fragrance",
-        image: "/244617__4_5__20250415120450756_width_1024.jpg",
+        image: "/images/illiyeen-6.jpg",
         details: [
             "Eau de Parfum",
             "100ml",
@@ -108,10 +108,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Golden Amber",
-        code: "PERF007",
-        price: 3299,
+        code: "239987",
+        price: 1699,
         category: "Fragrance",
-        image: "/233039_1_4___5__20240815134311831.jpg",
+        image: "/images/illiyeen-7.jpg",
         details: [
             "Eau de Parfum",
             "100ml",
@@ -122,10 +122,10 @@ const perfumes = [
     },
     {
         name: "ILLIYEEN Sport Energy",
-        code: "PERF008",
-        price: 1799,
+        code: "239803",
+        price: 3990,
         category: "Fragrance",
-        image: "/233040back_1_4___5__20240815134311192.jpg",
+        image: "/images/illiyeen-8.jpg",
         details: [
             "Eau de Toilette",
             "75ml",

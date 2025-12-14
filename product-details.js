@@ -20,9 +20,21 @@ document.addEventListener('DOMContentLoaded', () => {
             displayProductDetails(product);
         } catch (error) {
             console.error('Error fetching product details:', error);
+            // Try fallback: see if the click handler provided product data in localStorage
+            const fallback = localStorage.getItem('selectedProductData');
+            if (fallback) {
+                try {
+                    const product = JSON.parse(fallback);
+                    displayProductDetails(product);
+                    return;
+                } catch (e) {
+                    console.error('Failed to parse selectedProductData fallback', e);
+                }
+            }
+
             // Handle error display on the page
             const container = document.querySelector('.container');
-            container.innerHTML = `<h1>Product not found</h1><p>${error.message}</p>`;
+            if (container) container.innerHTML = `<h1>Product not found</h1><p>${error.message}</p>`;
         }
     };
 
@@ -44,34 +56,137 @@ document.addEventListener('DOMContentLoaded', () => {
 
         productDescription.textContent = product.description || 'No description available.';
 
+        // Size / Variant selection handling
+        const sizesContainer = document.getElementById('sizes-container');
+        const sizeSelectorWrapper = document.querySelector('.size-selector');
+        let selectedSize = null;
+        const category = (product.category || '').toLowerCase();
+
+        // Hide size selector entirely for watches
+        if (category === 'watches') {
+            if (sizeSelectorWrapper) sizeSelectorWrapper.style.display = 'none';
+            // ensure sizesContainer is cleared
+            if (sizesContainer) sizesContainer.innerHTML = '';
+        } else {
+            if (sizeSelectorWrapper) sizeSelectorWrapper.style.display = '';
+
+            // Decide whether this product should show size selector or volume/variant selector
+            if (category === 'fragrance') {
+            // For perfumes, use volumes/variants instead of clothing sizes
+            const volumes = (product.volumes && product.volumes.length) ? product.volumes : ['50ml', '100ml'];
+            // Clear existing buttons
+            sizesContainer.innerHTML = '';
+            volumes.forEach(vol => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'size-btn';
+                btn.setAttribute('data-size', vol);
+                btn.textContent = vol;
+                btn.addEventListener('click', () => {
+                    // clear previous selection
+                    sizesContainer.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedSize = vol;
+                });
+                sizesContainer.appendChild(btn);
+            });
+            } else if (category === 'sandals') {
+                const sandalSizes = [40, 41, 42, 43, 44];
+                sizesContainer.innerHTML = ''; // Clear existing buttons
+                sandalSizes.forEach(size => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'size-btn';
+                    btn.setAttribute('data-size', size);
+                    btn.textContent = size;
+                    btn.addEventListener('click', () => {
+                        sizesContainer.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedSize = size;
+                    });
+                    sizesContainer.appendChild(btn);
+                });
+            } else if (category === 'jeans') {
+                const jeansSizes = [26,28,30,32,34,36];
+                sizesContainer.innerHTML = ''; // Clear existing buttons
+                jeansSizes.forEach(size => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'size-btn';
+                    btn.setAttribute('data-size', size);
+                    btn.textContent = size;
+                    btn.addEventListener('click', () => {
+                        sizesContainer.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        selectedSize = size;
+                    });
+                    sizesContainer.appendChild(btn);
+                });
+            }
+            else {
+            // Clothing/products with sizes
+            const defaultSizes = ['XS','S','M','L','XL','2XL','3XL'];
+            const availableSizes = (product.sizes && product.sizes.length > 0) ? product.sizes : defaultSizes;
+            // If product provides sizes array, mark unavailable ones as disabled
+            Array.from(sizesContainer.querySelectorAll('.size-btn')).forEach(btn => {
+                const size = btn.getAttribute('data-size');
+                if (!availableSizes.includes(size)) {
+                    btn.classList.add('disabled');
+                    btn.setAttribute('aria-disabled', 'true');
+                } else {
+                    btn.classList.remove('disabled');
+                    btn.removeAttribute('aria-disabled');
+                }
+
+                btn.addEventListener('click', (e) => {
+                    if (btn.classList.contains('disabled')) return;
+                    // clear previous selection
+                    sizesContainer.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+                    btn.classList.add('selected');
+                    selectedSize = size;
+                });
+            });
+            }
+        }
+
+        // Remove any previous listener to avoid duplicate handlers when re-rendering
+        addToBagButton.onclick = null;
         addToBagButton.addEventListener('click', () => {
-            addToBag(product);
+            // Determine if size/variant selection is required for this product
+            const sizesBtns = sizesContainer.querySelectorAll('.size-btn');
+            const sizesExist = sizesBtns.length > 0;
+            // For watches we do not require a size selection (optional)
+            const category = (product.category || '').toLowerCase();
+            const selectionRequired = sizesExist && category !== 'watches';
+
+            if (selectionRequired && !selectedSize) {
+                alert('Please select a size or variant before adding to bag.');
+                return;
+            }
+
+            // Prefer the global addToCart (from script.js) so header/cart is consistent across pages
+            if (typeof window.addToCart === 'function') {
+                window.addToCart(product.name, product.price, selectedSize, product.image);
+            } else {
+                // Fallback: maintain a local 'illiyeenCart' similar to global implementation
+                let localCart = JSON.parse(localStorage.getItem('illiyeenCart')) || [];
+                const itemId = `${product.name}-${selectedSize || ''}`;
+                const existing = localCart.find(it => it.id === itemId);
+                if (existing) {
+                    existing.quantity = (existing.quantity || 1) + 1;
+                    alert('Increased quantity in your bag.');
+                } else {
+                    localCart.push({ id: itemId, name: product.name, price: product.price, size: selectedSize, image: product.image, quantity: 1 });
+                    alert('Product added to your bag!');
+                }
+                localStorage.setItem('illiyeenCart', JSON.stringify(localCart));
+                if (typeof window.updateCartCounter === 'function') window.updateCartCounter();
+            }
         });
     };
 
-    const addToBag = (product) => {
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        const existingProductIndex = cart.findIndex(item => item.code === product.code);
-
-        if (existingProductIndex > -1) {
-            // If product exists, you might want to increase quantity
-            // For now, we'll just notify the user
-            alert('Product is already in your bag!');
-        } else {
-            // Add new product with a quantity of 1
-            const cartProduct = {
-                code: product.code,
-                name: product.name,
-                price: product.price,
-                image: product.image,
-                quantity: 1
-            };
-            cart.push(cartProduct);
-            alert('Product added to your bag!');
-        }
-
-        localStorage.setItem('cart', JSON.stringify(cart));
-    };
+    // We rely on the global cart functions in `script.js` for consistent cart storage and header updates.
+    // Fallbacks are handled inline where needed.
 
 
     const productCode = getProductCodeFromLocalStorage();
@@ -82,4 +197,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const container = document.querySelector('.container');
         container.innerHTML = '<h1>No product code specified.</h1>';
     }
+
+    // Update header cart count on page load (use global function if available)
+    if (typeof window.updateCartCounter === 'function') window.updateCartCounter();
 });

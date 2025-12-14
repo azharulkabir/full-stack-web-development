@@ -232,7 +232,359 @@ function initCart() {
         });
     }
 
-    // Make jeans buttons and images navigate to jeans page
+    // Make individual watch boxes clickable: navigate to product-details with selected product code
+    const watchBoxes = document.querySelectorAll('.watch-box[data-code]');
+    watchBoxes.forEach(box => {
+        box.style.cursor = 'pointer';
+        box.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (code) {
+                // Store the code so product-details can fetch it
+                localStorage.setItem('selectedProductId', code);
+
+                // Also store a small fallback product object so product-details can render
+                // even if the API/DB doesn't have the watch product yet.
+                try {
+                    const nameEl = this.querySelector('.wat');
+                    const priceEl = this.querySelector('.h');
+                    const name = nameEl ? nameEl.textContent.trim() : 'Product';
+                    let price = 0;
+                    if (priceEl) {
+                        const txt = priceEl.textContent || priceEl.innerText || '';
+                        const digits = txt.replace(/[^0-9]/g, '');
+                        price = digits ? parseInt(digits, 10) : 0;
+                    }
+
+                    // Attempt to capture an image URL:
+                    // 1) look for an <img>
+                    // 2) fall back to a div with a CSS background-image (common in these templates)
+                    let image = '';
+                    const pic = this.querySelector('img') || this.querySelector('.watch-image-container img');
+                    if (pic && pic.src) {
+                        image = pic.src;
+                    } else {
+                        const bgDiv = this.querySelector('.watch-image-container > div');
+                        if (bgDiv) {
+                            try {
+                                const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                                if (bg && bg !== 'none') {
+                                    // bg is like: url("/images/foo.jpg")
+                                    image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                                }
+                            } catch (err) {
+                                // ignore cross-origin or computed style errors
+                            }
+                        }
+                    }
+
+                    const fallback = {
+                        name,
+                        code: String(code),
+                        price,
+                        category: 'Watches',
+                        image,
+                        details: [],
+                        description: ''
+                    };
+                    localStorage.setItem('selectedProductData', JSON.stringify(fallback));
+                } catch (e) {
+                    console.warn('Could not build fallback product data for watch card', e);
+                    localStorage.removeItem('selectedProductData');
+                }
+
+                window.location.href = 'product-details.html';
+            }
+        });
+    });
+
+    // Make Panjabi items clickable: navigate to product-details with selected product code
+    const panjabiItems = Array.from(document.querySelectorAll('[class*="panjabi-item"][data-code]'));
+    panjabiItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            const nameEl = this.querySelector('.pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Panjabi';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            // Try to extract image URL from background-image on child div
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') {
+                        image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Panjabi',
+                image,
+                sizes: ['XS','S','M','L','XL','2XL'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
+    // Make Abaya items clickable: navigate to product-details with selected product code
+    const abayaItems = Array.from(document.querySelectorAll('[class*="abaya-item"][data-code]'));
+    abayaItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            const nameEl = this.querySelector('.pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Abaya';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            // Try to extract image URL from background-image on child div
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') {
+                        image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Abaya',
+                image,
+                sizes: ['S','M','L','XL'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
+    // Make Dress items clickable: navigate to product-details with selected product code
+    const dressItems = Array.from(document.querySelectorAll('.Dress1 .box[data-code], .Dress2 .box[data-code], .dress-content .box[data-code]'));
+    dressItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            // name: look for .pi or .pil or .piL or similar
+            const nameEl = this.querySelector('.pi, .pil, .piL, .pilL') || this.querySelector('.pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Dress';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            // Try to extract image URL from background-image on child div
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]') || this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') {
+                        image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Dress',
+                image,
+                sizes: ['XS','S','M','L','XL','2XL'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
+    // Make Waistcoat items clickable: navigate to product-details with selected product code
+    const waistcoatItems = Array.from(document.querySelectorAll('[class*="waistcoat-section"] [data-code]'));
+    waistcoatItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            const nameEl = this.querySelector('.pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Waistcoat';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                } catch (e) {}
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Waistcoat',
+                image,
+                sizes: ['S','M','L','XL'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
+    // Make Shirt items clickable: navigate to product-details with selected product code
+    const shirtItems = Array.from(document.querySelectorAll('.shirt-content .box[data-code], .shirt-section1 .box[data-code], .shirt-section2 .box[data-code]'));
+    shirtItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            const nameEl = this.querySelector('.veles, .vels, .pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Shirt';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            // Try to extract image URL from background-image on child div
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') {
+                        image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Shirt',
+                image,
+                sizes: ['XS','S','M','L','XL','2XL'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
+            // Make Sherwani items clickable: navigate to product-details with selected product code
+            const sherwaniItems = Array.from(document.querySelectorAll('.sherwani-section1 [data-code], .sherwani-section2 [data-code]'));
+            sherwaniItems.forEach(item => {
+                item.style.cursor = 'pointer';
+                item.addEventListener('click', function() {
+                    const code = this.getAttribute('data-code') || this.dataset.code;
+                    if (!code) return;
+
+                    const nameEl = this.querySelector('.pan > div');
+                    const priceEl = this.querySelector('.product-price');
+                    const name = nameEl ? nameEl.textContent.trim() : 'Sherwani';
+                    let price = 0;
+                    if (priceEl) {
+                        const txt = priceEl.textContent || priceEl.innerText || '';
+                        const digits = txt.replace(/[^0-9]/g, '');
+                        price = digits ? parseInt(digits, 10) : 0;
+                    }
+
+                    let image = '';
+                    const bgDiv = this.querySelector('div[class*="box"]');
+                    if (bgDiv) {
+                        try {
+                            const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                            if (bg && bg !== 'none') image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                        } catch (e) {
+                            // ignore
+                        }
+                    }
+
+                    const fallback = {
+                        name,
+                        code: String(code),
+                        price,
+                        category: 'Sherwani',
+                        image,
+                        sizes: ['S','M','L','XL','2XL'],
+                        details: [],
+                        description: ''
+                    };
+
+                    localStorage.setItem('selectedProductId', code);
+                    try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+                    window.location.href = 'product-details.html';
+                });
+            });
+
+            // Make jeans buttons and images navigate to jeans page
     const jeansButtons = document.querySelectorAll('.jeans button');
     jeansButtons.forEach(button => {
         button.style.cursor = 'pointer';
@@ -248,6 +600,52 @@ function initCart() {
             window.location.href = 'jeans.html';
         });
     });
+
+            // Make Jeans items clickable: navigate to product-details with selected product code
+            const jeansItems = Array.from(document.querySelectorAll('.Jeans-section1 .box[data-code], .Jeans-section2 .box[data-code]'));
+            jeansItems.forEach(item => {
+                item.style.cursor = 'pointer';
+                item.addEventListener('click', function() {
+                    const code = this.getAttribute('data-code') || this.dataset.code;
+                    if (!code) return;
+
+                    const nameEl = this.querySelector('.veles, .vels, .pan > div');
+                    const priceEl = this.querySelector('.product-price');
+                    const name = nameEl ? nameEl.textContent.trim() : 'Jeans';
+                    let price = 0;
+                    if (priceEl) {
+                        const txt = priceEl.textContent || priceEl.innerText || '';
+                        const digits = txt.replace(/[^0-9]/g, '');
+                        price = digits ? parseInt(digits, 10) : 0;
+                    }
+
+                    let image = '';
+                    const bgDiv = this.querySelector('div[class*="box"]');
+                    if (bgDiv) {
+                        try {
+                            const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                            if (bg && bg !== 'none') image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                        } catch (e) {
+                            // ignore
+                        }
+                    }
+
+                    const fallback = {
+                        name,
+                        code: String(code),
+                        price,
+                        category: 'Jeans',
+                        image,
+                        sizes: ['26','28','30','32','34','36'],
+                        details: [],
+                        description: ''
+                    };
+
+                    localStorage.setItem('selectedProductId', code);
+                    try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+                    window.location.href = 'product-details.html';
+                });
+            });
 
     // Make luxury business shirt links and images navigate to shirt page
     const businessShirtLinks = document.querySelectorAll('.new-shop4 a');
@@ -270,6 +668,52 @@ function initCart() {
     });
 
     // Make sandals buttons and images navigate to sandals page
+    // Make Sandals items clickable: navigate to product-details with selected product code
+    const sandalsItems = Array.from(document.querySelectorAll('.Loafers-section1 .box[data-code], .Loafers-section2 .box[data-code], .sandals-content .box[data-code]'));
+    sandalsItems.forEach(item => {
+        item.style.cursor = 'pointer';
+        item.addEventListener('click', function() {
+            const code = this.getAttribute('data-code') || this.dataset.code;
+            if (!code) return;
+
+            const nameEl = this.querySelector('.velos, .vols, .pan > div');
+            const priceEl = this.querySelector('.product-price');
+            const name = nameEl ? nameEl.textContent.trim() : 'Sandals';
+            let price = 0;
+            if (priceEl) {
+                const txt = priceEl.textContent || priceEl.innerText || '';
+                const digits = txt.replace(/[^0-9]/g, '');
+                price = digits ? parseInt(digits, 10) : 0;
+            }
+
+            let image = '';
+            const bgDiv = this.querySelector('div[class*="box"]');
+            if (bgDiv) {
+                try {
+                    const bg = window.getComputedStyle(bgDiv).backgroundImage;
+                    if (bg && bg !== 'none') image = bg.replace(/^url\(["']?/, '').replace(/["']?\)$/, '');
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const fallback = {
+                name,
+                code: String(code),
+                price,
+                category: 'Sandals',
+                image,
+                sizes: ['40','41','42','43','44'],
+                details: [],
+                description: ''
+            };
+
+            localStorage.setItem('selectedProductId', code);
+            try { localStorage.setItem('selectedProductData', JSON.stringify(fallback)); } catch (e) {}
+            window.location.href = 'product-details.html';
+        });
+    });
+
     const sandalsButtons = document.querySelectorAll('.shows button');
     sandalsButtons.forEach(button => {
         button.style.cursor = 'pointer';

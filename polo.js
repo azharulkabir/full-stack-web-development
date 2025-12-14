@@ -69,6 +69,7 @@ function createProductCard(product) {
     
     // Add click event to navigate to product details
     card.addEventListener('click', () => {
+        localStorage.setItem('selectedProductId', product.code);
         window.location.href = `/product/${product.code}`;
     });
     

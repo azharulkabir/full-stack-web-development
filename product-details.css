@@ -51,6 +51,48 @@ body {
     width: 100%;
 }
 
+/* Size selector styles */
+.size-selector {
+    margin-bottom: 18px;
+}
+.size-selector h4 {
+    font-size: 1em;
+    margin: 0 0 12px 0;
+    font-weight: 600;
+}
+.sizes {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    flex-wrap: nowrap;
+    border-bottom: 2px solid #ddd;
+    padding-bottom: 18px;
+}
+.size-btn {
+    min-width: 36px;
+    padding: 6px 10px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-weight: 600;
+    color: #111;
+    position: relative;
+}
+.size-btn:hover:not(.disabled) {
+    color: #0070f3;
+}
+.size-btn.selected {
+    background: #111;
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 2px;
+}
+.size-btn.disabled {
+    color: #999;
+    text-decoration: line-through;
+    cursor: not-allowed;
+}
+
 #find-in-store {
     background-color: #fff;
     color: #333;
